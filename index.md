@@ -261,7 +261,7 @@ r.db('test'):table_list():run(conn)
 
 ## [index_create](index_create/) ##
 
-table.index_create(index_name[, index_function][, :multi => false]) &rarr; object
+table:index_create(index_name[, index_function][, :multi => false]) &rarr; object
 
 Create a new secondary index on a table.
 
@@ -385,7 +385,7 @@ r.table("posts"):insert({
     id = 1,
     title = "Lorem ipsum",
     content = "Dolor sit amet"
-}).run(conn)
+}):run(conn)
 ```
 
 
@@ -397,10 +397,10 @@ r.table("posts"):insert({
 table:update(json | expr
     [, :durability => "hard", :return_changes => false, :non_atomic => false])
         &rarr; object
-selection.update(json | expr
+selection:update(json | expr
     [, :durability => "hard", :return_changes => false, :non_atomic => false])
         &rarr; object
-singleSelection.update(json | expr
+singleSelection:update(json | expr
     [, :durability => "hard", :return_changes => false, :non_atomic => false])
         &rarr; object
 
@@ -410,7 +410,7 @@ combination of the two.
 __Example:__ Update the status of the post with `id` of `1` to `published`.
 
 ```lua
-r.table("posts").get(1).update({status: "published"}).run(conn)
+r.table("posts"):get(1):update({status: "published"}):run(conn)
 ```
 
 [Read more about this command &rarr;](update/)
@@ -418,13 +418,13 @@ r.table("posts").get(1).update({status: "published"}).run(conn)
 
 ## [replace](replace/) ##
 
-table.replace(json | expr
+table:replace(json | expr
     [, :durability => "hard", :return_changes => false, :non_atomic => false])
         &rarr; object
-selection.replace(json | expr
+selection:replace(json | expr
     [, :durability => "hard", :return_changes => false, :non_atomic => false])
         &rarr; object
-singleSelection.replace(json | expr
+singleSelection:replace(json | expr
     [, :durability => "hard", :return_changes => false, :non_atomic => false])
         &rarr; object
 
@@ -435,12 +435,12 @@ as the original document.
 __Example:__ Replace the document with the primary key `1`.
 
 ```lua
-r.table("posts").get(1).replace({
+r.table("posts"):get(1):replace({
     :id => 1,
     :title => "Lorem ipsum",
     :content => "Aleas jacta est",
     :status => "draft"
-}).run(conn)
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](replace/)
@@ -448,11 +448,11 @@ r.table("posts").get(1).replace({
 
 ## [delete](delete/) ##
 
-table.delete[({:durability => "hard", :return_changes => false})]
+table:delete[({:durability => "hard", :return_changes => false})]
     &rarr; object
-selection.delete[({:durability => "hard", :return_changes => false})]
+selection:delete[({:durability => "hard", :return_changes => false})]
     &rarr; object
-singleSelection.delete[({:durability => "hard", :return_changes => false})]
+singleSelection:delete[({:durability => "hard", :return_changes => false})]
     &rarr; object
 
 Delete one or more documents from a table.
@@ -460,14 +460,14 @@ Delete one or more documents from a table.
 __Example:__ Delete a single document from the table `comments`.
 
 ```lua
-r.table("comments").get("7eab9e63-73f1-4f33-8ce4-95cbea626f59").delete.run(conn)
+r.table("comments"):get("7eab9e63-73f1-4f33-8ce4-95cbea626f59"):delete:run(conn)
 ```
 
 [Read more about this command &rarr;](delete/)
 
 ## [sync](sync/) ##
 
-table.sync
+table:sync
     &rarr; object
 
 `sync` ensures that writes on a given table are written to permanent storage. Queries
@@ -480,7 +480,7 @@ __Example:__ After having updated multiple heroes with soft durability, we now w
 until these changes are persisted.
 
 ```lua
-r.table('marvel').sync.run(conn)
+r.table('marvel'):sync:run(conn)
 ```
 
 ## [db](db/) ##
@@ -492,13 +492,13 @@ Reference a database.
 __Example:__ Before we can query a table we have to select the correct database.
 
 ```lua
-r.db('heroes').table('marvel').run(conn)
+r.db('heroes'):table('marvel'):run(conn)
 ```
 
 
 ## [table](table/) ##
 
-db.table(name[, opts]) &rarr; table
+db:table(name[, opts]) &rarr; table
 
 Select all documents in a table. This command can be chained with other commands to do
 further processing on the data.
@@ -506,14 +506,14 @@ further processing on the data.
 __Example:__ Return all documents in the table 'marvel' of the default database.
 
 ```lua
-r.table('marvel').run(conn)
+r.table('marvel'):run(conn)
 ```
 
 [Read more about this command &rarr;](table/)
 
 ## [get](get/) ##
 
-table.get(key) &rarr; singleRowSelection
+table:get(key) &rarr; singleRowSelection
 
 Get a document by primary key.
 
@@ -522,28 +522,28 @@ If no document exists with that primary key, `get` will return `nil`.
 __Example:__ Find a document by UUID.
 
 ```lua
-r.table('posts').get('a9849eef-7176-4411-935b-79a6e3c56a74').run(conn)
+r.table('posts'):get('a9849eef-7176-4411-935b-79a6e3c56a74'):run(conn)
 ```
 
 [Read more about this command &rarr;](get/)
 
 ## [get_all](get_all/) ##
 
-table.get_all(key[, key2...], [, :index => 'id']) &rarr; selection
+table:get_all(key[, key2...], [, :index => 'id']) &rarr; selection
 
 Get all documents where the given value matches the value of the requested index.
 
 __Example:__ Secondary index keys are not guaranteed to be unique so we cannot query via [get](/api/ruby/get/) when using a secondary index.
 
 ```lua
-r.table('marvel').get_all('man_of_steel', :index => 'code_name').run(conn)
+r.table('marvel'):get_all('man_of_steel', :index => 'code_name'):run(conn)
 ```
 
 [Read more about this command &rarr;](get_all/)
 
 ## [between](between/) ##
 
-table.between(lower_key, upper_key
+table:between(lower_key, upper_key
     [, :index => 'id', :left_bound => 'closed', :right_bound => 'open'])
         &rarr; selection
 
@@ -557,16 +557,16 @@ or `closed` to indicate whether or not to include that endpoint of the range (by
 __Example:__ Find all users with primary key >= 10 and < 20 (a normal half-open interval).
 
 ```lua
-r.table('marvel').between(10, 20).run(conn)
+r.table('marvel'):between(10, 20):run(conn)
 ```
 
 [Read more about this command &rarr;](between/)
 
 ## [filter](filter/) ##
 
-selection.filter(predicate[, :default => false]) &rarr; selection
-stream.filter(predicate[, :default => false]) &rarr; stream
-array.filter(predicate[, :default => false]) &rarr; array
+selection:filter(predicate[, :default => false]) &rarr; selection
+stream:filter(predicate[, :default => false]) &rarr; stream
+array:filter(predicate[, :default => false]) &rarr; array
 
 
 Get all the documents for which the given predicate is true.
@@ -585,7 +585,7 @@ return a `RqlRuntimeError`.
 __Example:__ Get all the users that are 30 years old.
 
 ```lua
-r.table('users').filter({:age => 30}).run(conn)
+r.table('users'):filter({:age => 30}):run(conn)
 ```
 
 [Read more about this command &rarr;](filter/)
@@ -594,8 +594,8 @@ These commands allow the combination of multiple sequences into a single sequenc
 
 ## [inner_join](inner_join/) ##
 
-sequence.inner_join(other_sequence, predicate) &rarr; stream
-array.inner_join(other_sequence, predicate) &rarr; array
+sequence:inner_join(other_sequence, predicate) &rarr; stream
+array:inner_join(other_sequence, predicate) &rarr; array
 
 Returns the inner product of two sequences (e.g. a table, a filter result) filtered by
 the predicate. The query compares each row of the left sequence with each row of the
@@ -605,16 +605,16 @@ is satisfied, each matched pair of rows of both sequences are combined into a re
 __Example:__ Construct a sequence of documents containing all cross-universe matchups where a marvel hero would lose.
 
 ```lua
-r.table('marvel').inner_join(r.table('dc')) {|marvel_row, dc_row|
+r.table('marvel'):inner_join(r.table('dc')) {|marvel_row, dc_row|
     marvel_row[:strength] < dc_row[:strength]
-}.run(conn)
+}:run(conn)
 ```
 
 
 ## [outer_join](outer_join/) ##
 
-sequence.outer_join(other_sequence, predicate) &rarr; stream
-array.outer_join(other_sequence, predicate) &rarr; array
+sequence:outer_join(other_sequence, predicate) &rarr; stream
+array:outer_join(other_sequence, predicate) &rarr; array
 
 Computes a left outer join by retaining each row in the left table even if no match was
 found in the right table.
@@ -624,22 +624,22 @@ where a marvel hero would lose, but keep marvel heroes who would never lose a ma
 the sequence.
 
 ```lua
-r.table('marvel').outer_join(r.table('dc')) {|marvel_row, dc_row|
+r.table('marvel'):outer_join(r.table('dc')) {|marvel_row, dc_row|
     marvel_row[:strength] < dc_row[:strength]
-}.run(conn)
+}:run(conn)
 ```
 
 
 ## [eq_join](eq_join/) ##
 
-sequence.eq_join(left_field, right_table[, :index => 'id']) &rarr; sequence
+sequence:eq_join(left_field, right_table[, :index => 'id']) &rarr; sequence
 
 Join tables using a field on the left-hand sequence matching primary keys or secondary indexes on the right-hand table. `eq_join` is more efficient than other Re_qL join types, and operates much faster. Documents in the result set consist of pairs of left-hand and right-hand documents, matched when the field on the left-hand side exists and is non-null and an entry with that field's value exists in the specified index on the right-hand side.
 
 **Example:** Match players with the games they've played against one another.
 
 ```lua
-r.table('players').eq_join('game_id', r.table('games')).run(conn)
+r.table('players'):eq_join('game_id', r.table('games')):run(conn)
 ```
 
 [Read more about this command &rarr;](eq_join/)
@@ -647,46 +647,46 @@ r.table('players').eq_join('game_id', r.table('games')).run(conn)
 
 ## [zip](zip/) ##
 
-stream.zip() &rarr; stream
-array.zip() &rarr; array
+stream:zip() &rarr; stream
+array:zip() &rarr; array
 
 Used to 'zip' up the result of a join by merging the 'right' fields into 'left' fields of each member of the sequence.
 
 __Example:__ 'zips up' the sequence by merging the left and right fields produced by a join.
 
 ```
-r.table('marvel').eq_join(:main_dc_collaborator, r.table('dc')).zip.run(conn)
+r.table('marvel'):eq_join(:main_dc_collaborator, r.table('dc')):zip:run(conn)
 ```
 
 These commands are used to transform data in a sequence.
 
 ## [map](map/) ##
 
-sequence.map(mapping_function) &rarr; stream
-array.map(mapping_function) &rarr; array
+sequence:map(mapping_function) &rarr; stream
+array:map(mapping_function) &rarr; array
 
 Transform each element of the sequence by applying the given mapping function.
 
 __Example:__ Construct a sequence of hero power ratings.
 
 ```lua
-r.table('marvel').map {|hero|
+r.table('marvel'):map {|hero|
     hero[:combat_power] + hero[:compassion_power] * 2
-}.run(conn)
+}:run(conn)
 ```
 
 
 ## [with_fields](with_fields/) ##
 
-sequence.with_fields([selector1, selector2...]) &rarr; stream
-array.with_fields([selector1, selector2...]) &rarr; array
+sequence:with_fields([selector1, selector2...]) &rarr; stream
+array:with_fields([selector1, selector2...]) &rarr; array
 
 Plucks one or more attributes from a sequence of objects, filtering out any objects in the sequence that do not have the specified fields. Functionally, this is identical to `has_fields` followed by `pluck` on a sequence.
 
 __Example:__ Get a list of users and their posts, excluding any users who have not made any posts.
 
 ```lua
-r.table('users').with_fields('id', 'user', 'posts').run(conn)
+r.table('users'):with_fields('id', 'user', 'posts'):run(conn)
 ```
 
 [Read more about this command &rarr;](with_fields/)
@@ -694,17 +694,17 @@ r.table('users').with_fields('id', 'user', 'posts').run(conn)
 
 ## [concat_map](concat_map/) ##
 
-stream.concat_map(mapping_function) &rarr; stream
-array.concat_map(mapping_function) &rarr; array
+stream:concat_map(mapping_function) &rarr; stream
+array:concat_map(mapping_function) &rarr; array
 
 Concatenate one or more elements into a single sequence using a mapping function.
 
 __Example:__ Construct a sequence of all monsters defeated by Marvel heroes. The field "defeatedMonsters" is an array of one or more monster names.
 
 ```lua
-r.table('marvel').concat_map {|hero|
+r.table('marvel'):concat_map {|hero|
     hero[:defeated_monsters]
-}.run(conn)
+}:run(conn)
 
 ```
 
@@ -713,9 +713,9 @@ r.table('marvel').concat_map {|hero|
 
 ## [order_by](order_by/) ##
 
-table.order_by([key1...], :index => index_name) -> selection<stream>
-selection.order_by(key1, [key2...]) -> selection<array>
-sequence.order_by(key1, [key2...]) -> array
+table:order_by([key1...], :index => index_name) -> selection<stream>
+selection:order_by(key1, [key2...]) -> selection<array>
+sequence:order_by(key1, [key2...]) -> array
 
 Sort the sequence by document values of the given key(s). To specify
 the ordering, wrap the attribute with either `r.asc` or `r.desc`
@@ -726,22 +726,22 @@ memory, and is limited to 100,000 documents (or the setting of the `array_limit`
 be done on arbitrarily large tables, or after a `between` command
 using the same index.
 
-__Example:__ Order all the posts using the index `date`.   
+__Example:__ Order all the posts using the index `date`.
 
 ```lua
-r.table('posts').order_by(:index => 'date').run(conn)
+r.table('posts'):order_by(:index => 'date'):run(conn)
 ```
 
 The index must have been previously created with [index_create](/api/ruby/index_create/).
 
 ```lua
-r.table('posts').index_create('date').run(conn)
+r.table('posts'):index_create('date'):run(conn)
 ```
 
 You can also select a descending ordering:
 
 ```lua
-r.table('posts').order_by(:index => r.desc('date')).run(conn, callback)
+r.table('posts'):order_by(:index => r.desc('date')):run(conn, callback)
 ```
 
 [Read more about this command &rarr;](order_by/)
@@ -749,22 +749,22 @@ r.table('posts').order_by(:index => r.desc('date')).run(conn, callback)
 
 ## [skip](skip/) ##
 
-sequence.skip(n) &rarr; stream
-array.skip(n) &rarr; array
+sequence:skip(n) &rarr; stream
+array:skip(n) &rarr; array
 
 Skip a number of elements from the head of the sequence.
 
 __Example:__ Here in conjunction with `order_by` we choose to ignore the most successful heroes.
 
 ```lua
-r.table('marvel').order_by(:success_metric).skip(10).run(conn)
+r.table('marvel'):order_by(:success_metric):skip(10):run(conn)
 ```
 
 
 ## [limit](limit/) ##
 
-sequence.limit(n) &rarr; stream
-array.limit(n) &rarr; array
+sequence:limit(n) &rarr; stream
+array:limit(n) &rarr; array
 
 
 End the sequence after the given number of elements.
@@ -772,46 +772,46 @@ End the sequence after the given number of elements.
 __Example:__ Only so many can fit in our Pantheon of heroes.
 
 ```lua
-r.table('marvel').order_by(:belovedness).limit(10).run(conn)
+r.table('marvel'):order_by(:belovedness):limit(10):run(conn)
 ```
 
 ## [slice](slice/) ##
 
-selection.slice(start_index[, end_index, :left_bound => 'closed', :right_bound =>'open']) &rarr; selection
-stream.slice(start_index[, end_index, :left_bound => 'closed', :right_bound =>'open']) &rarr; stream
-array.slice(start_index[, end_index, :left_bound => 'closed', :right_bound =>'open']) &rarr; array
+selection:slice(start_index[, end_index, :left_bound => 'closed', :right_bound =>'open']) &rarr; selection
+stream:slice(start_index[, end_index, :left_bound => 'closed', :right_bound =>'open']) &rarr; stream
+array:slice(start_index[, end_index, :left_bound => 'closed', :right_bound =>'open']) &rarr; array
 
 Return the elements of a sequence within the specified range.
 
 **Example:** Return the fourth, fifth and sixth youngest players. (The youngest player is at index 0, so those are elements 3&ndash;5.)
 
 ```lua
-r.table('players').order_by(:index => 'age').slice(3,6).run(conn)
+r.table('players'):order_by(:index => 'age'):slice(3,6):run(conn)
 ```
 
 ## [nth](nth/) ##
 
-sequence.nth(index) &rarr; object
-selection.nth(index) &rarr; selection&lt;object&gt;
+sequence:nth(index) &rarr; object
+selection:nth(index) &rarr; selection&lt;object&gt;
 
 Get the *nth* element of a sequence.
 
 __Example:__ Select the second element in the array.
 
 ```lua
-r.expr([1,2,3]).nth(1).run(conn)
+r.expr([1,2,3]):nth(1):run(conn)
 ```
 
 ## [indexes_of](indexes_of/) ##
 
-sequence.indexes_of(datum | predicate) &rarr; array
+sequence:indexes_of(datum | predicate) &rarr; array
 
 Get the indexes of an element in a sequence. If the argument is a predicate, get the indexes of all elements matching it.
 
 __Example:__ Find the position of the letter 'c'.
 
 ```lua
-r.expr(['a','b','c']).indexes_of('c').run(conn)
+r.expr(['a','b','c']):indexes_of('c'):run(conn)
 ```
 
 [Read more about this command &rarr;](indexes_of/)
@@ -820,41 +820,41 @@ r.expr(['a','b','c']).indexes_of('c').run(conn)
 
 ## [is_empty](is_empty/) ##
 
-sequence.is_empty() &rarr; bool
+sequence:is_empty() &rarr; bool
 
 Test if a sequence is empty.
 
 __Example:__ Are there any documents in the marvel table?
 
 ```lua
-r.table('marvel').is_empty().run(conn)
+r.table('marvel'):is_empty():run(conn)
 ```
 
 ## [union](union/) ##
 
-sequence.union(sequence) &rarr; array
+sequence:union(sequence) &rarr; array
 
 Concatenate two sequences.
 
 __Example:__ Construct a stream of all heroes.
 
 ```lua
-r.table('marvel').union(r.table('dc')).run(conn)
+r.table('marvel'):union(r.table('dc')):run(conn)
 ```
 
 
 ## [sample](sample/) ##
 
-sequence.sample(number) &rarr; selection
-stream.sample(number) &rarr; array
-array.sample(number) &rarr; array
+sequence:sample(number) &rarr; selection
+stream:sample(number) &rarr; array
+array:sample(number) &rarr; array
 
 Select a given number of elements from a sequence with uniform random distribution. Selection is done without replacement.
 
 __Example:__ Select 3 random heroes.
 
 ```lua
-r.table('marvel').sample(3).run(conn)
+r.table('marvel'):sample(3):run(conn)
 ```
 
 These commands are used to compute smaller values from large sequences.
@@ -862,7 +862,7 @@ These commands are used to compute smaller values from large sequences.
 
 ## [group](group/) ##
 
-sequence.group(field_or_function..., [:index => 'index_name']) &rarr; grouped_stream
+sequence:group(field_or_function..., [:index => 'index_name']) &rarr; grouped_stream
 
 Takes a stream and partitions it into multiple groups based on the
 fields or functions provided.  Commands chained after `group` will be
@@ -871,15 +871,15 @@ called on each of these grouped sub-streams, producing grouped data.
 __Example:__ What is each player's best game?
 
 ```lua
-r.table('games').group('player').max('points').run(conn)
+r.table('games'):group('player'):max('points'):run(conn)
 ```
 
 [Read more about this command &rarr;](group/)
 
 ## [ungroup](ungroup/) ##
 
-grouped_stream.ungroup() &rarr; array
-grouped_data.ungroup() &rarr; array
+grouped_stream:ungroup() &rarr; array
+grouped_data:ungroup() &rarr; array
 
 Takes a grouped stream or grouped data and turns it into an array of
 objects representing the groups.  Any commands chained after `ungroup`
@@ -896,8 +896,8 @@ player, with the highest scorers first?
 
 ```lua
 r.table('games')
-   .group('player').max('points')['points']
-   .ungroup().order_by(r.desc('reduction')).run(conn)
+   :group('player'):max('points')['points']
+   :ungroup():order_by(r.desc('reduction')):run(conn)
 ```
 
 [Read more about this command &rarr;](ungroup/)
@@ -906,7 +906,7 @@ r.table('games')
 
 ## [reduce](reduce/) ##
 
-sequence.reduce(reduction_function) &rarr; value
+sequence:reduce(reduction_function) &rarr; value
 
 Produce a single value from a sequence through repeated application of a reduction
 function.
@@ -914,18 +914,18 @@ function.
 __Example:__ Return the number of documents in the table `posts.
 
 ```lua
-r.table("posts").map{|doc|
+r.table("posts"):map{|doc|
     1
-}.reduce(0), { left, right:
+}:reduce(0), { left, right:
     left+right
-}.run(conn);
+}:run(conn);
 ```
 
 [Read more about this command &rarr;](reduce/)
 
 ## [count](count/) ##
 
-sequence.count([filter]) &rarr; number
+sequence:count([filter]) &rarr; number
 
 Count the number of elements in the sequence. With a single argument, count the number
 of elements equal to it. If the argument is a function, it is equivalent to calling
@@ -934,7 +934,7 @@ filter before count.
 __Example:__ Just how many super heroes are there?
 
 ```lua
-(r.table('marvel').count() + r.table('dc').count()).run(conn)
+(r.table('marvel'):count() + r.table('dc'):count()):run(conn)
 ```
 
 [Read more about this command &rarr;](count/)
@@ -942,7 +942,7 @@ __Example:__ Just how many super heroes are there?
 
 ## [sum](sum/) ##
 
-sequence.sum([field_or_function]) &rarr; number
+sequence:sum([field_or_function]) &rarr; number
 
 Sums all the elements of a sequence.  If called with a field name,
 sums all the values of that field in the sequence, skipping elements
@@ -954,7 +954,7 @@ results, skipping elements of the sequence where that function returns
 __Example:__ What's 3 + 5 + 7?
 
 ```lua
-r([3, 5, 7]).sum().run(conn)
+r([3, 5, 7]):sum():run(conn)
 ```
 
 [Read more about this command &rarr;](sum/)
@@ -963,7 +963,7 @@ r([3, 5, 7]).sum().run(conn)
 
 ## [avg](avg/) ##
 
-sequence.avg([field_or_function]) &rarr; number
+sequence:avg([field_or_function]) &rarr; number
 
 Averages all the elements of a sequence.  If called with a field name,
 averages all the values of that field in the sequence, skipping
@@ -976,7 +976,7 @@ function returns `nil` or a non-existence error.
 __Example:__ What's the average of 3, 5, and 7?
 
 ```lua
-r([3, 5, 7]).avg().run(conn)
+r([3, 5, 7]):avg():run(conn)
 ```
 
 
@@ -985,7 +985,7 @@ r([3, 5, 7]).avg().run(conn)
 
 ## [min](min/) ##
 
-sequence.min([field_or_function]) &rarr; element
+sequence:min([field_or_function]) &rarr; element
 
 Finds the minimum of a sequence.  If called with a field name, finds
 the element of that sequence with the smallest value in that field.
@@ -997,7 +997,7 @@ non-existence error.
 __Example:__ What's the minimum of 3, 5, and 7?
 
 ```lua
-r([3, 5, 7]).min().run(conn)
+r([3, 5, 7]):min():run(conn)
 ```
 
 [Read more about this command &rarr;](min/)
@@ -1005,7 +1005,7 @@ r([3, 5, 7]).min().run(conn)
 
 ## [max](max/) ##
 
-sequence.max([field_or_function]) &rarr; element
+sequence:max([field_or_function]) &rarr; element
 
 Finds the maximum of a sequence.  If called with a field name, finds
 the element of that sequence with the largest value in that field.  If
@@ -1018,7 +1018,7 @@ non-existence error.
 __Example:__ What's the maximum of 3, 5, and 7?
 
 ```lua
-r([3, 5, 7]).max().run(conn)
+r([3, 5, 7]):max():run(conn)
 ```
 
 [Read more about this command &rarr;](max/)
@@ -1026,21 +1026,21 @@ r([3, 5, 7]).max().run(conn)
 
 ## [distinct](distinct/) ##
 
-sequence.distinct() &rarr; array
-table.distinct() &rarr; stream
-table.distinct(:index => <indexname>) &rarr; stream
+sequence:distinct() &rarr; array
+table:distinct() &rarr; stream
+table:distinct(:index => <indexname>) &rarr; stream
 
 Remove duplicate elements from the sequence.
 
 __Example:__ Which unique villains have been vanquished by marvel heroes?
 
 ```lua
-r.table('marvel').concat_map{|hero| hero[:villain_list]}.distinct.run(conn)
+r.table('marvel'):concat_map{|hero| hero[:villain_list]}:distinct:run(conn)
 ```
 
 ## [contains](contains/) ##
 
-sequence.contains(value1[, value2...]) &rarr; bool
+sequence:contains(value1[, value2...]) &rarr; bool
 
 Returns whether or not a sequence contains all the specified values, or if functions are
 provided instead, returns whether or not a sequence contains values matching all the
@@ -1049,7 +1049,7 @@ specified functions.
 __Example:__ Has Iron Man ever fought Superman?
 
 ```lua
-r.table('marvel').get('ironman')[:opponents].contains('superman').run(conn)
+r.table('marvel'):get('ironman')[:opponents]:contains('superman'):run(conn)
 ```
 
 [Read more about this command &rarr;](contains/)
@@ -1057,10 +1057,10 @@ r.table('marvel').get('ironman')[:opponents].contains('superman').run(conn)
 
 ## [pluck](pluck/) ##
 
-sequence.pluck([selector1, selector2...]) &rarr; stream
-array.pluck([selector1, selector2...]) &rarr; array
-object.pluck([selector1, selector2...]) &rarr; object
-singleSelection.pluck([selector1, selector2...]) &rarr; object
+sequence:pluck([selector1, selector2...]) &rarr; stream
+array:pluck([selector1, selector2...]) &rarr; array
+object:pluck([selector1, selector2...]) &rarr; object
+singleSelection:pluck([selector1, selector2...]) &rarr; object
 
 Plucks out one or more attributes from either an object or a sequence of objects
 (projection).
@@ -1069,7 +1069,7 @@ __Example:__ We just need information about IronMan's reactor and not the rest o
 document.
 
 ```lua
-r.table('marvel').get('IronMan').pluck('reactorState', 'reactorPower').run(conn)
+r.table('marvel'):get('IronMan'):pluck('reactorState', 'reactorPower'):run(conn)
 ```
 
 [Read more about this command &rarr;](pluck/)
@@ -1077,10 +1077,10 @@ r.table('marvel').get('IronMan').pluck('reactorState', 'reactorPower').run(conn)
 
 ## [without](without/) ##
 
-sequence.without([selector1, selector2...]) &rarr; stream
-array.without([selector1, selector2...]) &rarr; array
-singleSelection.without([selector1, selector2...]) &rarr; object
-object.without([selector1, selector2...]) &rarr; object
+sequence:without([selector1, selector2...]) &rarr; stream
+array:without([selector1, selector2...]) &rarr; array
+singleSelection:without([selector1, selector2...]) &rarr; object
+object:without([selector1, selector2...]) &rarr; object
 
 The opposite of pluck; takes an object or a sequence of objects, and returns them with
 the specified paths removed.
@@ -1089,7 +1089,7 @@ __Example:__ Since we don't need it for this computation we'll save bandwidth an
 out the list of IronMan's romantic conquests.
 
 ```lua
-r.table('marvel').get('IronMan').without('personalVictoriesList').run(conn)
+r.table('marvel'):get('IronMan'):without('personalVictoriesList'):run(conn)
 ```
 
 [Read more about this command &rarr;](without/)
@@ -1097,90 +1097,90 @@ r.table('marvel').get('IronMan').without('personalVictoriesList').run(conn)
 
 ## [merge](merge/) ##
 
-singleSelection.merge(object) &rarr; object
-object.merge(object) &rarr; object
-sequence.merge(object) &rarr; stream
-array.merge(object) &rarr; array
+singleSelection:merge(object) &rarr; object
+object:merge(object) &rarr; object
+sequence:merge(object) &rarr; stream
+array:merge(object) &rarr; array
 
 Merge two objects together to construct a new object with properties from both. Gives preference to attributes from other when there is a conflict.
 
 __Example:__ Equip IronMan for battle.
 
 ```lua
-r.table('marvel').get('IronMan').merge(
-    r.table('loadouts').get('alienInvasionKit')).run(conn)
+r.table('marvel'):get('IronMan'):merge(
+    r.table('loadouts'):get('alienInvasionKit')):run(conn)
 ```
 
 [Read more about this command &rarr;](merge/)
 
 ## [append](append/) ##
 
-array.append(value) &rarr; array
+array:append(value) &rarr; array
 
 Append a value to an array.
 
 __Example:__ Retrieve Iron Man's equipment list with the addition of some new boots.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].append('new_boots').run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:append('new_boots'):run(conn)
 ```
 
 
 ## [prepend](prepend/) ##
 
-array.prepend(value) &rarr; array
+array:prepend(value) &rarr; array
 
 Prepend a value to an array.
 
 __Example:__ Retrieve Iron Man's equipment list with the addition of some new boots.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].prepend('new_boots').run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:prepend('new_boots'):run(conn)
 ```
 
 
 ## [difference](difference/) ##
 
-array.difference(array) &rarr; array
+array:difference(array) &rarr; array
 
 Remove the elements of one array from another array.
 
 __Example:__ Retrieve Iron Man's equipment list without boots.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].difference(['Boots']).run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:difference(['Boots']):run(conn)
 ```
 
 
 ## [set_insert](set_insert/) ##
 
-array.set_insert(value) &rarr; array
+array:set_insert(value) &rarr; array
 
 Add a value to an array and return it as a set (an array with distinct values).
 
 __Example:__ Retrieve Iron Man's equipment list with the addition of some new boots.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].set_insert('new_boots').run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:set_insert('new_boots'):run(conn)
 ```
 
 
 ## [set_union](set_union/) ##
 
-array.set_union(array) &rarr; array
+array:set_union(array) &rarr; array
 
 Add a several values to an array and return it as a set (an array with distinct values).
 
 __Example:__ Retrieve Iron Man's equipment list with the addition of some new boots and an arc reactor.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].set_union(['newBoots', 'arc_reactor']).run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:set_union(['newBoots', 'arc_reactor']):run(conn)
 ```
 
 
 ## [set_intersection](set_intersection/) ##
 
-array.set_intersection(array) &rarr; array
+array:set_intersection(array) &rarr; array
 
 Intersect two arrays returning values that occur in both of them as a set (an array with
 distinct values).
@@ -1188,13 +1188,13 @@ distinct values).
 __Example:__ Check which pieces of equipment Iron Man has from a fixed list.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].set_intersection(['newBoots', 'arc_reactor']).run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:set_intersection(['newBoots', 'arc_reactor']):run(conn)
 ```
 
 
 ## [set_difference](set_difference/) ##
 
-array.set_difference(array) &rarr; array
+array:set_difference(array) &rarr; array
 
 Remove the elements of one array from another and return them as a set (an array with
 distinct values).
@@ -1202,7 +1202,7 @@ distinct values).
 __Example:__ Check which pieces of equipment Iron Man has, excluding a fixed list.
 
 ```lua
-r.table('marvel').get('IronMan')[:equipment].set_difference(['newBoots', 'arc_reactor']).run(conn)
+r.table('marvel'):get('IronMan')[:equipment]:set_difference(['newBoots', 'arc_reactor']):run(conn)
 ```
 
 
@@ -1218,22 +1218,22 @@ object in the sequence, skipping objects that lack it.
 __Example:__ What was Iron Man's first appearance in a comic?
 
 ```lua
-r.table('marvel').get('IronMan')[:first_appearance].run(conn)
+r.table('marvel'):get('IronMan')[:first_appearance]:run(conn)
 ```
 
 
 ## [has_fields](has_fields/) ##
 
-sequence.has_fields([selector1, selector2...]) &rarr; stream
-array.has_fields([selector1, selector2...]) &rarr; array
-object.has_fields([selector1, selector2...]) &rarr; boolean
+sequence:has_fields([selector1, selector2...]) &rarr; stream
+array:has_fields([selector1, selector2...]) &rarr; array
+object:has_fields([selector1, selector2...]) &rarr; boolean
 
 Test if an object has one or more fields. An object has a field if it has that key and the key has a non-null value. For instance, the object `{'a': 1,'b': 2,'c': null}` has the fields `a` and `b`.
 
 __Example:__ Return the players who have won games.
 
 ```lua
-r.table('players').has_fields(:games_won).run(conn)
+r.table('players'):has_fields(:games_won):run(conn)
 ```
 
 [Read more about this command &rarr;](has_fields/)
@@ -1241,40 +1241,40 @@ r.table('players').has_fields(:games_won).run(conn)
 
 ## [insert_at](insert_at/) ##
 
-array.insert_at(index, value) &rarr; array
+array:insert_at(index, value) &rarr; array
 
 Insert a value in to an array at a given index. Returns the modified array.
 
 __Example:__ Hulk decides to join the avengers.
 
 ```lua
-r.expr(["Iron Man", "Spider-Man"]).insert_at(1, "Hulk").run(conn)
+r.expr(["Iron Man", "Spider-Man"]):insert_at(1, "Hulk"):run(conn)
 ```
 
 
 ## [splice_at](splice_at/) ##
 
-array.splice_at(index, array) &rarr; array
+array:splice_at(index, array) &rarr; array
 
 Insert several values in to an array at a given index. Returns the modified array.
 
 __Example:__ Hulk and Thor decide to join the avengers.
 
 ```lua
-r.expr(["Iron Man", "Spider-Man"]).splice_at(1, ["Hulk", "Thor"]).run(conn)
+r.expr(["Iron Man", "Spider-Man"]):splice_at(1, ["Hulk", "Thor"]):run(conn)
 ```
 
 
 ## [delete_at](delete_at/) ##
 
-array.delete_at(index [,endIndex]) &rarr; array
+array:delete_at(index [,endIndex]) &rarr; array
 
 Remove one or more elements from an array at a given index. Returns the modified array.
 
 __Example:__ Delete the second element of an array.
 
 ```lua
-> r.expr(['a','b','c','d','e','f']).delete_at(1).run(conn)
+> r.expr(['a','b','c','d','e','f']):delete_at(1):run(conn)
 
 ['a', 'c', 'd', 'e', 'f']
 ```
@@ -1283,27 +1283,27 @@ __Example:__ Delete the second element of an array.
 
 ## [change_at](change_at/) ##
 
-array.change_at(index, value) &rarr; array
+array:change_at(index, value) &rarr; array
 
 Change a value in an array at a given index. Returns the modified array.
 
 __Example:__ Bruce Banner hulks out.
 
 ```lua
-r.expr(["Iron Man", "Bruce", "Spider-Man"]).change_at(1, "Hulk").run(conn)
+r.expr(["Iron Man", "Bruce", "Spider-Man"]):change_at(1, "Hulk"):run(conn)
 ```
 
 ## [keys](keys/) ##
 
-singleSelection.keys() &rarr; array
-object.keys() &rarr; array
+singleSelection:keys() &rarr; array
+object:keys() &rarr; array
 
 Return an array containing all of the object's keys.
 
 __Example:__ Get all the keys of a row.
 
 ```lua
-r.table('marvel').get('ironman').keys.run(conn)
+r.table('marvel'):get('ironman'):keys():run(conn)
 ```
 
 ## [literal](literal/) ##
@@ -1313,7 +1313,7 @@ r.literal(object) &rarr; special
 Replace an object in a field instead of merging it with an existing object in a `merge` or `update` operation.
 
 ```lua
-r.table('users').get(1).update({ :data => r.literal({ :age => 19, :job => 'Engineer' }) }).run(conn)
+r.table('users'):get(1):update({ :data => r.literal({ :age => 19, :job => 'Engineer' }) }):run(conn)
 ```
 
 [Read more about this command &rarr;](literal/)
@@ -1329,7 +1329,7 @@ be strings.  `r.object(A, B, C, D)` is equivalent to
 __Example:__ Create a simple object.
 
 ```lua
-> r.object('id', 5, 'data', ['foo', 'bar']).run(conn)
+> r.object('id', 5, 'data', ['foo', 'bar']):run(conn)
 {data: ["foo", "bar"], id: 5}
 ```
 
@@ -1337,7 +1337,7 @@ These commands provide string operators.
 
 ## [match](match/) ##
 
-string.match(regexp) &rarr; nil/object
+string:match(regexp) &rarr; nil/object
 
 Matches against a regular expression. If there is a match, returns an object with the fields:
 
@@ -1351,9 +1351,9 @@ If no match is found, returns `nil`.
 __Example:__ Get all users whose name starts with "A".
 
 ```lua
-r.table('users').filter{ |doc|
-    doc['name'].match("^A")
-}.run(conn)
+r.table('users'):filter{ |doc|
+    doc['name']:match("^A")
+}:run(conn)
 ```
 
 
@@ -1361,7 +1361,7 @@ r.table('users').filter{ |doc|
 
 ## [split](split/) ##
 
-string.split([separator, [max_splits]]) &rarr; array
+string:split([separator, [max_splits]]) &rarr; array
 
 Splits a string into substrings.  Splits on whitespace when called
 with no arguments.  When called with a separator, splits on that
@@ -1377,7 +1377,7 @@ single-character strings.
 __Example:__ Split on whitespace.
 
 ```lua
-> r.expr("foo  bar bax").split().run(conn)
+> r.expr("foo  bar bax"):split():run(conn)
 ["foo", "bar", "bax"]
 ```
 
@@ -1385,7 +1385,7 @@ __Example:__ Split on whitespace.
 
 ## [upcase](upcase/) ##
 
-string.upcase() &rarr; string
+string:upcase() &rarr; string
 
 
 Uppercases a string.
@@ -1393,20 +1393,20 @@ Uppercases a string.
 __Example:__
 
 ```lua
-> r.expr("Sentence about LaTeX.").upcase().run(conn)
+> r.expr("Sentence about LaTeX."):upcase():run(conn)
 "SENTENCE ABOUT LATEX."
 ```
 
 ## [downcase](downcase/) ##
 
-string.downcase() &rarr; string
+string:downcase() &rarr; string
 
 Lowercases a string.
 
 __Example:__
 
 ```lua
-> r.expr("Sentence about LaTeX.").downcase().run(conn)
+> r.expr("Sentence about LaTeX."):downcase():run(conn)
 "sentence about latex."
 ```
 
@@ -1422,7 +1422,7 @@ Sum two numbers, concatenate two strings, or concatenate 2 arrays.
 __Example:__ It's as easy as 2 + 2 = 4.
 
 ```lua
-(r.expr(2) + 2).run(conn)
+(r.expr(2) + 2):run(conn)
 ```
 
 [Read more about this command &rarr;](add/)
@@ -1439,7 +1439,7 @@ Subtract two numbers.
 __Example:__ It's as easy as 2 - 2 = 0.
 
 ```lua
-(r.expr(2) - 2).run(conn)
+(r.expr(2) - 2):run(conn)
 ```
 
 [Read more about this command &rarr;](sub/)
@@ -1454,7 +1454,7 @@ Multiply two numbers, or make a periodic array.
 __Example:__ It's as easy as 2 * 2 = 4.
 
 ```lua
-(r.expr(2) * 2).run(conn)
+(r.expr(2) * 2):run(conn)
 ```
 
 [Read more about this command &rarr;](mul/)
@@ -1468,7 +1468,7 @@ Divide two numbers.
 __Example:__ It's as easy as 2 / 2 = 1.
 
 ```lua
-(r.expr(2) / 2).run(conn)
+(r.expr(2) / 2):run(conn)
 ```
 
 
@@ -1482,14 +1482,14 @@ Find the remainder when dividing two numbers.
 __Example:__ It's as easy as 2 % 2 = 0.
 
 ```lua
-(r.expr(2) % 2).run(conn)
+(r.expr(2) % 2):run(conn)
 ```
 
 ## [&, and](and/) ##
 
 bool & bool &rarr; bool
-bool.and(bool) &rarr; bool
-r.and(bool, bool) &rarr; bool
+bool:and_(bool) &rarr; bool
+r.and_(bool, bool) &rarr; bool
 
 Compute the logical "and" of two or more values.
 __Example:__ Return whether both `a` and `b` evaluate to true.
@@ -1497,7 +1497,7 @@ __Example:__ Return whether both `a` and `b` evaluate to true.
 ```lua
 > a = true
 > b = false
-> (r.expr(a) & b).run(conn)
+> (r.expr(a) & b):run(conn)
 
 false
 ```
@@ -1506,7 +1506,7 @@ false
 ## [|, or](or/) ##
 
 bool | bool &rarr; bool
-bool.or(bool) &rarr; bool
+bool:or(bool) &rarr; bool
 r.or(bool, bool) &rarr; bool
 
 Compute the logical "or" of two or more values.
@@ -1516,98 +1516,98 @@ __Example:__ Return whether either `a` or `b` evaluate to true.
 ```lua
 > a = true
 > b = false
-> (r.expr(a) | b).run(conn)
+> (r.expr(a) | b):run(conn)
 
 true
 ```
 
 ## [eq](eq/) ##
 
-value.eq(value) &rarr; bool
+value:eq(value) &rarr; bool
 
 Test if two values are equal.
 
 __Example:__ Does 2 equal 2?
 
 ```lua
-r.expr(2).eq(2).run(conn)
+r.expr(2):eq(2):run(conn)
 ```
 
 
 ## [ne](ne/) ##
 
-value.ne(value) &rarr; bool
+value:ne(value) &rarr; bool
 
 Test if two values are not equal.
 
 __Example:__ Does 2 not equal 2?
 
 ```lua
-r.expr(2).ne(2).run(conn)
+r.expr(2):ne(2):run(conn)
 ```
 
 
 ## [>, gt](gt/) ##
 
 value > value &rarr; bool
-value.gt(value) &rarr; bool
+value:gt(value) &rarr; bool
 
 Test if the first value is greater than other.
 
 __Example:__ Is 2 greater than 2?
 
 ```lua
-(r.expr(2) > 2).run(conn)
-r.expr(2).gt(2).run(conn)
+(r.expr(2) > 2):run(conn)
+r.expr(2):gt(2):run(conn)
 ```
 
 ## [>=, ge](ge/) ##
 
 value >= value &rarr; bool
-value.ge(value) &rarr; bool
+value:ge(value) &rarr; bool
 
 Test if the first value is greater than or equal to other.
 
 __Example:__ Is 2 greater than or equal to 2?
 
 ```lua
-(r.expr(2) >= 2).run(conn)
-r.expr(2).ge(2).run(conn)
+(r.expr(2) >= 2):run(conn)
+r.expr(2):ge(2):run(conn)
 ```
 
 ## [<, lt](lt/) ##
 
 value < value &rarr; bool
-value.lt(value) &rarr; bool
+value:lt(value) &rarr; bool
 
 Test if the first value is less than other.
 
 __Example:__ Is 2 less than 2?
 
 ```lua
-(r.expr(2) < 2).run(conn)
-r.expr(2).lt(2).run(conn)
+(r.expr(2) < 2):run(conn)
+r.expr(2):lt(2):run(conn)
 ```
 
 ## [<=, le](le/) ##
 
 value <= value &rarr; bool
-value.le(value) &rarr; bool
+value:le(value) &rarr; bool
 
 Test if the first value is less than or equal to other.
 
 __Example:__ Is 2 less than or equal to 2?
 
 ```lua
-(r.expr(2) <= 2).run(conn)
-r.expr(2).le(2).run(conn)
+(r.expr(2) <= 2):run(conn)
+r.expr(2):le(2):run(conn)
 ```
 
 
 ## [not](not/) ##
 
-bool.not() &rarr; bool
-not(bool) &rarr; bool
+bool:not_() &rarr; bool
+r.not_(bool) &rarr; bool
 
 Compute the logical inverse (not) of an expression.
 
@@ -1616,8 +1616,8 @@ Compute the logical inverse (not) of an expression.
 __Example:__ Not true is false.
 
 ```ruby
-r(true).not().run(conn)
-r.not(true).run(conn)
+r(true):not_():run(conn)
+r.not_(true):run(conn)
 ```
 
 [Read more about this command &rarr;](not/)
@@ -1633,7 +1633,7 @@ Generate a random number between given (or implied) bounds. `random` takes zero,
 __Example:__ Generate a random number in the range `[0,1)`
 
 ```lua
-r.random().run(conn)
+r.random():run(conn)
 ```
 
 [Read more about this command &rarr;](random/)
@@ -1648,10 +1648,10 @@ Return a time object representing the current time in UTC. The command now() is 
 __Example:__ Add a new user with the time at which he subscribed.
 
 ```lua
-r.table("users").insert({
+r.table("users"):insert({
     :name => "John",
     :subscription_date => r.now()
-}).run(conn)
+}):run(conn)
 ```
 
 ## [time](time/) ##
@@ -1676,7 +1676,7 @@ A few restrictions exist on the arguments:
 __Example:__ Update the birthdate of the user "John" to November 3rd, 1986 UTC.
 
 ```lua
-r.table("user").get("John").update(:birthdate => r.time(1986, 11, 3, 'Z')).run(conn)
+r.table("user"):get("John"):update(:birthdate => r.time(1986, 11, 3, 'Z')):run(conn)
 ```
 
 
@@ -1691,7 +1691,7 @@ will be rounded to three decimal places (millisecond-precision).
 __Example:__ Update the birthdate of the user "John" to November 3rd, 1986.
 
 ```lua
-r.table("user").get("John").update(:birthdate => r.epoch_time(531360000)).run(conn)
+r.table("user"):get("John"):update(:birthdate => r.epoch_time(531360000)):run(conn)
 ```
 
 
@@ -1704,42 +1704,42 @@ Create a time object based on an ISO 8601 date-time string (e.g. '2013-01-01T01:
 __Example:__ Update the time of John's birth.
 
 ```lua
-r.table("user").get("John").update(:birth => r.iso8601('1986-11-03T08:30:00-07:00')).run(conn)
+r.table("user"):get("John"):update(:birth => r.iso8601('1986-11-03T08:30:00-07:00')):run(conn)
 ```
 
 
 ## [in_timezone](in_timezone/) ##
 
-time.in_timezone(timezone) &rarr; time
+time:in_timezone(timezone) &rarr; time
 
 Return a new time object with a different timezone. While the time stays the same, the results returned by methods such as hours() will change since they take the timezone into account. The timezone argument has to be of the ISO 8601 format.
 
 __Example:__ Hour of the day in San Francisco (UTC/GMT -8, without daylight saving time).
 
 ```lua
-r.now().in_timezone('-08:00').hours().run(conn)
+r.now():in_timezone('-08:00').hours():run(conn)
 ```
 
 
 
 ## [timezone](timezone/) ##
 
-time.timezone() &rarr; string
+time:timezone() &rarr; string
 
 Return the timezone of the time object.
 
 __Example:__ Return all the users in the "-07:00" timezone.
 
 ```lua
-r.table("users").filter{ |user|
-    user["subscriptionDate"].timezone().eq("07:00")
+r.table("users"):filter{ |user|
+    user["subscriptionDate"]:timezone().eq("07:00")
 }
 ```
 
 
 ## [during](during/) ##
 
-time.during(start_time, end_time
+time:during(start_time, end_time
     [, left_bound="open/closed", right_bound="open/closed"])
         &rarr; bool
 
@@ -1748,9 +1748,9 @@ Return if a time is between two other times (by default, inclusive for the start
 __Example:__ Retrieve all the posts that were posted between December 1st, 2013 (inclusive) and December 10th, 2013 (exclusive).
 
 ```lua
-r.table("posts").filter{ |post|
-    post['date'].during(r.time(2013, 12, 1), r.time(2013, 12, 10))
-}.run(conn)
+r.table("posts"):filter{ |post|
+    post['date']:during(r.time(2013, 12, 1), r.time(2013, 12, 10))
+}:run(conn)
 ```
 
 [Read more about this command &rarr;](during/)
@@ -1759,62 +1759,62 @@ r.table("posts").filter{ |post|
 
 ## [date](date/) ##
 
-time.date() &rarr; time
+time:date() &rarr; time
 
 Return a new time object only based on the day, month and year (ie. the same day at 00:00).
 
 __Example:__ Retrieve all the users whose birthday is today
 
 ```lua
-r.table("users").filter{ |user|
-    user["birthdate"].date().eq(r.now().date())
-}.run(conn)
+r.table("users"):filter{ |user|
+    user["birthdate"]:date():eq(r.now():date())
+}:run(conn)
 ```
 
 
 
 ## [time\_of\_day](time_of_day/) ##
 
-time.time_of_day() &rarr; number
+time:time_of_day() &rarr; number
 
 Return the number of seconds elapsed since the beginning of the day stored in the time object.
 
 __Example:__ Retrieve posts that were submitted before noon.
 
 ```lua
-r.table("posts").filter{ |post|
-    post["date"].time_of_day() <= 12*60*60
-}.run(conn)
+r.table("posts"):filter{ |post|
+    post["date"]:time_of_day() <= 12*60*60
+}:run(conn)
 ```
 
 
 ## [year](year/) ##
 
-time.year() &rarr; number
+time:year() &rarr; number
 
 Return the year of a time object.
 
 __Example:__ Retrieve all the users born in 1986.
 
 ```lua
-r.table("users").filter{ |user|
-    user["birthdate"].year().eq(1986)
-}.run(conn)
+r.table("users"):filter{ |user|
+    user["birthdate"]:year():eq(1986)
+}:run(conn)
 
 ```
 
 
 ## [month](month/) ##
 
-time.month() &rarr; number
+time:month() &rarr; number
 
 Return the month of a time object as a number between 1 and 12. For your convenience, the terms r.january, r.february etc. are defined and map to the appropriate integer.
 
 __Example:__ Retrieve all the users who were born in November.
 
 ```lua
-r.table("users").filter{ |user|
-    user["birthdate"].month().eq(11)
+r.table("users"):filter{ |user|
+    user["birthdate"]:month():eq(11)
 }
 ```
 
@@ -1824,15 +1824,15 @@ r.table("users").filter{ |user|
 
 ## [day](day/) ##
 
-time.day() &rarr; number
+time:day() &rarr; number
 
 Return the day of a time object as a number between 1 and 31.
 
 __Example:__ Return the users born on the 24th of any month.
 
 ```lua
-r.table("users").filter{ |user|
-    user["birthdate"].day().eq(24)
+r.table("users"):filter{ |user|
+    user["birthdate"]:day():eq(24)
 }
 ```
 
@@ -1840,14 +1840,14 @@ r.table("users").filter{ |user|
 
 ## [day\_of\_week](day_of_week/) ##
 
-time.day_of_week() &rarr; number
+time:day_of_week() &rarr; number
 
 Return the day of week of a time object as a number between 1 and 7 (following ISO 8601 standard). For your convenience, the terms r.monday, r.tuesday etc. are defined and map to the appropriate integer.
 
 __Example:__ Return today's day of week.
 
 ```lua
-r.now().day_of_week().run(conn)
+r.now():day_of_week():run(conn)
 ```
 
 [Read more about this command &rarr;](day_of_week/)
@@ -1855,45 +1855,45 @@ r.now().day_of_week().run(conn)
 
 ## [day\_of\_year](day_of_year/) ##
 
-time.day_of_year() &rarr; number
+time:day_of_year() &rarr; number
 
 Return the day of the year of a time object as a number between 1 and 366 (following ISO 8601 standard).
 
 __Example:__ Retrieve all the users who were born the first day of a year.
 
 ```lua
-r.table("users").filter{ |user|
-    user["birthdate"].day_of_year().eq(1)
+r.table("users"):filter{ |user|
+    user["birthdate"]:day_of_year():eq(1)
 }
 ```
 
 
 ## [hours](hours/) ##
 
-time.hours() &rarr; number
+time:hours() &rarr; number
 
 Return the hour in a time object as a number between 0 and 23.
 
 __Example:__ Return all the posts submitted after midnight and before 4am.
 
 ```lua
-r.table("posts").filter{ |post|
-    post["date"].hours() < 4
+r.table("posts"):filter{ |post|
+    post["date"]:hours() < 4
 }
 ```
 
 
 ## [minutes](minutes/) ##
 
-time.minutes() &rarr; number
+time:minutes() &rarr; number
 
 Return the minute in a time object as a number between 0 and 59.
 
 __Example:__ Return all the posts submitted during the first 10 minutes of every hour.
 
 ```lua
-r.table("posts").filter{ |post|
-    post["date"].minutes() < 10
+r.table("posts"):filter{ |post|
+    post["date"]:minutes() < 10
 }
 ```
 
@@ -1901,42 +1901,42 @@ r.table("posts").filter{ |post|
 
 ## [seconds](seconds/) ##
 
-time.seconds() &rarr; number
+time:seconds() &rarr; number
 
 Return the seconds in a time object as a number between 0 and 59.999 (double precision).
 
 __Example:__ Return the post submitted during the first 30 seconds of every minute.
 
 ```lua
-r.table("posts").filter{ |post|
-    post["date"].seconds() < 30
+r.table("posts"):filter{ |post|
+    post["date"]:seconds() < 30
 }
 ```
 
 
 ## [to_iso8601](to_iso8601/) ##
 
-time.to_iso8601() &rarr; number
+time:to_iso8601() &rarr; number
 
 Convert a time object to its iso 8601 format.
 
 __Example:__ Return the current time in an ISO8601 format.
 
 ```lua
-r.now().to_iso8601()
+r.now():to_iso8601()
 ```
 
 
 ## [to\_epoch\_time](to_epoch_time/) ##
 
-time.to_epoch_time() &rarr; number
+time:to_epoch_time() &rarr; number
 
 Convert a time object to its epoch time.
 
 __Example:__ Return the current time in seconds since the Unix Epoch with millisecond-precision.
 
 ```lua
-r.now().to_epoch_time()
+r.now():to_epoch_time()
 ```
 
 
@@ -1953,9 +1953,9 @@ This is analogous to the **splat operator** in Ruby.
 __Example:__ Get Alice and Bob from the table `people`.
 
 ```lua
-r.table('people').get_all('Alice', 'Bob').run(conn)
+r.table('people'):get_all('Alice', 'Bob'):run(conn)
 # or
-r.table('people').get_all(r.args(['Alice', 'Bob'])).run(conn)
+r.table('people'):get_all(r.args(['Alice', 'Bob'])):run(conn)
 ```
 
 ## [binary](binary/) ##
@@ -1970,14 +1970,14 @@ __Example:__ Save an avatar image to a existing user record.
 f = File.open('./default_avatar.png', 'rb')
 avatar_image = f.read()
 f.close()
-r.table('users').get(100).update({:avatar => r.binary(avatar_image)}).run(conn)
+r.table('users'):get(100):update({:avatar => r.binary(avatar_image)}):run(conn)
 ```
 
 ## [do](do/) ##
 
-any.do(function) &rarr; any
+any:do(function) &rarr; any
 r.do([args]*, function) &rarr; any
-any.do(expr) &rarr; any
+any:do(expr) &rarr; any
 r.do([args]*, expr) &rarr; any
 
 Evaluate an expression and pass its values as arguments to a function or to an expression.
@@ -1986,9 +1986,9 @@ __Example:__ Compute a golfer's net score for a game.
 
 
 ```lua
-r.table('players').get('f19b5f16-ef14-468f-bd48-e194761df255').do { |player|
+r.table('players'):get('f19b5f16-ef14-468f-bd48-e194761df255'):do { |player|
     player['gross_score'] - player['course_handicap']
-}.run(conn)
+}:run(conn)
 ```
 
 [Read more about this command &rarr;](do/)
@@ -2006,27 +2006,27 @@ The type of the result is determined by the type of the branch that gets execute
 __Example:__ Return heroes and superheroes.
 
 ```lua
-r.table('marvel').map{ |hero|
+r.table('marvel'):map{ |hero|
     r.branch(
         hero['victories'] > 100,
-        hero['name'].add(' is a superhero'),
-        hero['name'].add(' is a hero')
+        hero['name']:add(' is a superhero'),
+        hero['name']:add(' is a hero')
     )
-}.run(conn)
+}:run(conn)
 ```
 
 ## [for_each](for_each/) ##
 
-sequence.for_each(write_query) &rarr; object
+sequence:for_each(write_query) &rarr; object
 
 Loop over a sequence, evaluating the given write query for each element.
 
 __Example:__ Now that our heroes have defeated their villains, we can safely remove them from the villain table.
 
 ```lua
-r.table('marvel').for_each {|hero|
-    r.table('villains').get(hero[:villain_defeated]).delete
-}.run(conn)
+r.table('marvel'):for_each {|hero|
+    r.table('villains'):get(hero[:villain_defeated]):delete()
+}:run(conn)
 ```
 
 
@@ -2040,17 +2040,17 @@ Throw a runtime error. If called with no arguments inside the second argument to
 __Example:__ Iron Man can't possibly have lost a battle:
 
 ```lua
-r.table('marvel').get('IronMan').do { |ironman|
+r.table('marvel'):get('IronMan'):do { |ironman|
     r.branch(ironman[:victories] < ironman[:battles],
     r.error('impossible code path'),
     ironman)
-}.run(conn)
+}:run(conn)
 ```
 
 ## [default](default/) ##
 
-value.default(default_value) &rarr; any
-sequence.default(default_value) &rarr; any
+value:default(default_value) &rarr; any
+sequence:default(default_value) &rarr; any
 
 Handle non-existence errors. Tries to evaluate and return its first argument. If an
 error related to the absence of a value is thrown in the process, or if its first
@@ -2064,12 +2064,12 @@ In the case where the author field is missing or `nil`, we want to retrieve the 
 
 
 ```lua
-r.table("posts").map{ |post|
+r.table("posts"):map{ |post|
     {
         :title => post["title"],
-        :author => post["author"].default("Anonymous")
+        :author => post["author"]:default("Anonymous")
     }
-}.run(conn)
+}:run(conn)
 ```
 
 [Read more about this command &rarr;](default/)
@@ -2083,7 +2083,7 @@ Construct a ReQL JSON object from a native object.
 __Example:__ Objects wrapped with `expr` can then be manipulated by ReQL API functions.
 
 ```lua
-r.expr({:a => 'b'}).merge({:b => [1,2,3]}).run(conn)
+r.expr({:a => 'b'}):merge({:b => [1,2,3]}):run(conn)
 ```
 
 [Read more about this command &rarr;](expr/)
@@ -2097,54 +2097,54 @@ Create a javascript expression.
 __Example:__ Concatenate two strings using JavaScript.
 
 ```lua
-r.js("'str1' + 'str2'").run(conn)
+r.js("'str1' + 'str2'"):run(conn)
 ```
 
 [Read more about this command &rarr;](js/)
 
 ## [coerce_to](coerce_to/) ##
 
-sequence.coerce_to('array') &rarr; array
-value.coerce_to('string') &rarr; string
-string.coerce_to('number') &rarr; number
-array.coerce_to('object') &rarr; object
-object.coerce_to('array') &rarr; array
+sequence:coerce_to('array') &rarr; array
+value:coerce_to('string') &rarr; string
+string:coerce_to('number') &rarr; number
+array:coerce_to('object') &rarr; object
+object:coerce_to('array') &rarr; array
 
 Convert a value of one type into another.
 
 __Example:__ Coerce a stream to an array.
 
 ```lua
-r.table('posts').map { |post|
-    { :comments => r.table('comments').get_all(post['id'], {:index => 'post_id'}).coerce_to('array') }
-}.run(conn)
+r.table('posts'):map { |post|
+    { :comments => r.table('comments'):get_all(post['id'], {:index => 'post_id'}):coerce_to('array') }
+}:run(conn)
 ```
 
 [Read more about this command &rarr;](coerce_to/)
 
 ## [type_of](type_of/) ##
 
-any.type_of() &rarr; string
+any:type_of() &rarr; string
 
 Gets the type of a value.
 
 __Example:__ Get the type of a string.
 
 ```lua
-r.expr("foo").type_of().run(conn)
+r.expr("foo"):type_of():run(conn)
 ```
 
 
 ## [info](info/) ##
 
-any.info() &rarr; object
+any:info() &rarr; object
 
 Get information about a ReQL value.
 
 __Example:__ Get information about a table such as primary key, or cache size.
 
 ```lua
-r.table('marvel').info().run(conn)
+r.table('marvel'):info():run(conn)
 ```
 
 ## [json](json/) ##
@@ -2156,7 +2156,7 @@ Parse a JSON string on the server.
 __Example:__ Send an array to the server.
 
 ```lua
-r.json("[1,2,3]").run(conn)
+r.json("[1,2,3]"):run(conn)
 ```
 
 ## [http](http/) ##
@@ -2168,7 +2168,7 @@ Retrieve data from the specified URL over HTTP.  The return type depends on the 
 __Example:__ Perform a simple HTTP `GET` request, and store the result in a table.
 
 ```lua
-r.table('posts').insert(r.http('http://httpbin.org/get')).run(conn)
+r.table('posts'):insert(r.http('http://httpbin.org/get')):run(conn)
 ```
 
 [Read more about this command &rarr;](http/)
@@ -2182,7 +2182,7 @@ Return a UUID (universally unique identifier), a string that can be used as a un
 __Example:__ Generate a UUID.
 
 ```lua
-> r.uuid().run(conn)
+> r.uuid():run(conn)
 
 27961a0e-f4e8-4eb3-bf95-c5203e1d87b9
 ```
@@ -2202,14 +2202,14 @@ r.table('geo').insert({
     :id => 300,
     :name => 'Hayes Valley',
     :neighborhood => r.circle([-122.423246,37.779388], 1000)
-}).run(conn)
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](circle/)
 
 ## [distance](distance/) ##
 
-geometry.distance(geometry[, {:geo_system => 'WGS84', :unit => 'm'}]) &rarr; number
+geometry:distance(geometry[, {:geo_system => 'WGS84', :unit => 'm'}]) &rarr; number
 
 Compute the distance between a point and another geometry object. At least one of the geometry objects specified must be a point.
 
@@ -2218,7 +2218,7 @@ __Example:__ Compute the distance between two points on the Earth in kilometers.
 ```lua
 > point1 = r.point(-122.423246,37.779388)
 > point2 = r.point(-117.220406,32.719464)
-> r.distance(point1, point2, {:unit => 'km'}).run(conn)
+> r.distance(point1, point2, {:unit => 'km'}):run(conn)
 
 734.1252496021841
 ```
@@ -2227,14 +2227,14 @@ __Example:__ Compute the distance between two points on the Earth in kilometers.
 
 ## [fill](fill/) ##
 
-line.fill() &rarr; polygon
+line:fill() &rarr; polygon
 
 Convert a Line object into a Polygon object. If the last point does not specify the same coordinates as the first point, `polygon` will close the polygon by connecting them.
 
 __Example:__ Create a line object and then convert it to a polygon.
 
 ```lua
-r.table('geo').insert({
+r.table('geo'):insert({
     :id => 201,
     :rectangle => r.line(
         [37.779388,-122.423246],
@@ -2242,11 +2242,11 @@ r.table('geo').insert({
         [37.329898,-121.886420],
         [37.779388,-121.886420]
     )
-}).run(conn)
+}):run(conn)
 
-r.table('geo').get(201).update({
-    :rectangle => r.row('rectangle').fill()
-}).run(conn)
+r.table('geo'):get(201):update({
+    :rectangle => r.row('rectangle'):fill()
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](fill/)
@@ -2266,18 +2266,18 @@ geo_json = {
     :type => 'Point',
     :coordinates => [ -122.423246, 37.779388 ]
 }
-r.table('geo').insert({
+r.table('geo'):insert({
     :id => 'sfo',
     :name => 'San Francisco',
     :location => r.geojson(geo_json)
-}).run(conn)
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](geojson/)
 
 ## [to_geojson](to_geojson/) ##
 
-geometry.to_geojson() &rarr; object
+geometry:to_geojson() &rarr; object
 
 Convert a ReQL geometry object to a [GeoJSON][] object.
 
@@ -2286,7 +2286,7 @@ Convert a ReQL geometry object to a [GeoJSON][] object.
 __Example:__ Convert a ReQL geometry object to a GeoJSON object.
 
 ```lua
-> r.table(geo).get('sfo')['location'].to_geojson.run(conn)
+> r.table(geo):get('sfo')['location']:to_geojson:run(conn)
 
 {
     :type => 'Point',
@@ -2298,7 +2298,7 @@ __Example:__ Convert a ReQL geometry object to a GeoJSON object.
 
 ## [get_intersecting](get_intersecting/) ##
 
-table.get_intersecting(geometry, {:index => 'indexname'}) &rarr; selection<array>
+table:get_intersecting(geometry, {:index => 'indexname'}) &rarr; selection<array>
 
 Get all documents where the given geometry object intersects the geometry object of the requested geospatial index.
 
@@ -2306,14 +2306,14 @@ __Example:__ Which of the locations in a list of parks intersect `circle1`?
 
 ```lua
 circle1 = r.circle([-117.220406,32.719464], 10, {:unit => 'mi'})
-r.table('parks').get_intersecting(circle1, {:index => 'area'}).run(conn)
+r.table('parks'):get_intersecting(circle1, {:index => 'area'}):run(conn)
 ```
 
 [Read more about this command &rarr;](get_intersecting/)
 
 ## [get_nearest](get_nearest/) ##
 
-table.get_nearest(point, {:index => 'indexname'[, :max_results => 100, :max_dist => 100000, :unit => 'm', :geo_system => 'WGS84']}) &rarr; selection<array>
+table:get_nearest(point, {:index => 'indexname'[, :max_results => 100, :max_dist => 100000, :unit => 'm', :geo_system => 'WGS84']}) &rarr; selection<array>
 
 Get all documents where the specified geospatial index is within a certain distance of the specified point (default 100 kilometers).
 
@@ -2321,16 +2321,16 @@ __Example:__ Return a list of enemy hideouts within 5000 meters of the secret ba
 
 ```lua
 secret_base = r.point(-122.422876,37.777128)
-r.table('hideouts').get_nearest(secret_base, {:index => 'location',
-    :max_dist => 5000}).run(conn)
+r.table('hideouts'):get_nearest(secret_base, {:index => 'location',
+    :max_dist => 5000}):run(conn)
 ```
 
 [Read more about this command &rarr;](get_nearest/)
 
 ## [includes](includes/) ##
 
-sequence.includes(geometry) &rarr; sequence
-geometry.includes(geometry) &rarr; bool
+sequence:includes(geometry) &rarr; sequence
+geometry:includes(geometry) &rarr; bool
 
 Tests whether a geometry object is completely contained within another. When applied to a sequence of geometry objects, `includes` acts as a [filter](/api/ruby/filter), returning a sequence of objects from the sequence that include the argument.
 
@@ -2339,7 +2339,7 @@ __Example:__ Is `point2` included within a 2000-meter circle around `point1`?
 ```lua
 > point1 = r.point(-117.220406,32.719464)
 > point2 = r.point(-117.206201,32.725186)
-> r.circle(point1, 2000).includes(point2).run(conn)
+> r.circle(point1, 2000):includes(point2):run(conn)
 
 true
 ```
@@ -2348,8 +2348,8 @@ true
 
 ## [intersects](intersects/) ##
 
-sequence.intersects(geometry) &rarr; sequence
-geometry.intersects(geometry) &rarr; bool
+sequence:intersects(geometry) &rarr; sequence
+geometry:intersects(geometry) &rarr; bool
 
 Tests whether two geometry objects intersect with one another. When applied to a sequence of geometry objects, `intersects` acts as a [filter](/api/ruby/filter), returning a sequence of objects from the sequence that intersect with the argument.
 
@@ -2358,7 +2358,7 @@ __Example:__ Is `point2` within a 2000-meter circle around `point1`?
 ```lua
 > point1 = r.point(-117.220406,32.719464)
 > point2 = r.point(-117.206201,32.725186)
-> r.circle(point1, 2000).intersects(point2).run(conn)
+> r.circle(point1, 2000):intersects(point2):run(conn)
 
 true
 ```
@@ -2378,10 +2378,10 @@ Construct a geometry object of type Line. The line can be specified in one of tw
 __Example:__ Define a line.
 
 ```lua
-r.table('geo').insert({
+r.table('geo'):insert({
     :id => 101,
     :route => r.line([-122.423246,37.779388], [-121.886420,37.329898])
-}).run(conn)
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](line/)
@@ -2395,11 +2395,11 @@ Construct a geometry object of type Point. The point is specified by two floatin
 __Example:__ Define a point.
 
 ```lua
-r.table('geo').insert({
+r.table('geo'):insert({
     :id => 1,
     :name => 'San Francisco',
     :location => r.point(-122.423246,37.779388)
-}).run(conn)
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](point/)
@@ -2417,7 +2417,7 @@ Construct a geometry object of type Polygon. The Polygon can be specified in one
 __Example:__ Define a polygon.
 
 ```lua
-r.table('geo').insert({
+r.table('geo'):insert({
     :id => 101,
     :rectangle => r.polygon(
         [37.779388,-122.423246],
@@ -2425,14 +2425,14 @@ r.table('geo').insert({
         [37.329898,-121.886420],
         [37.779388,-121.886420]
     )
-}).run(conn)
+}):run(conn)
 ```
 
 [Read more about this command &rarr;](polygon/)
 
 ## [polygon_sub](polygon_sub/) ##
 
-polygon1.polygon_sub(polygon2) &rarr; polygon
+polygon1:polygon_sub(polygon2) &rarr; polygon
 
 Use `polygon2` to "punch out" a hole in `polygon1`. `polygon2` must be completely contained within `polygon1` and must have no holes itself (it must not be the output of `polygon_sub` itself).
 
@@ -2452,8 +2452,7 @@ inner_polygon = r.polygon(
     [37.6,-122.0],
     [37.4,-122.0]
 )
-outer_polygon.polygon_sub(inner_polygon).run(conn)
+outer_polygon:polygon_sub(inner_polygon):run(conn)
 ```
 
 [Read more about this command &rarr;](polygon_sub/)
-
