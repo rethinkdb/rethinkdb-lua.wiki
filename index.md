@@ -26,7 +26,7 @@ If the connection cannot be established, a `ReQLDriverError` exception will be s
 __Example:__ Opens a new connection to the database.
 
 ```lua
-conn = r.connect(
+r.connect(
   {
     host = 'localhost',
     port = 28015,
