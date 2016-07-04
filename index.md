@@ -32,9 +32,15 @@ The loaded luarocks version string as a [semver](https://github.com/kikito/semve
 
 ## proto_V1_0 ##
 
+Implementation of RethinkDB handshake version 1. Supports server version 2.3+. Passed to `proto_version` connection option.
+
 ## proto_V0_4 ##
 
+Depreciated implementation of RethinkDB handshake version 0.4. Supports server version 2.0+. Passed to `proto_version` connection option. Will be removed in driver version 2.
+
 ## proto_V0_3 ##
+
+Depreciated implementation of RethinkDB handshake version 0.3. Supports server version 1.16+. Passed to `proto_version` connection option. Will be removed in driver version 2.
 
 ## reql ##
 
@@ -83,6 +89,10 @@ Create a new connection to the database server.  Accepts the following options.
 - `db`: the default database (default `test`).
 - `auth_key`: the authentication key (default `''` empty string). __ _depreciated_ __
 - `password`: replaces `auth_key` option.
+- `proto_version`: the handshake implementation to use (default `r.proto_V1_0`).
+- `ssl`: options passed to [luacrypto](https://luarocks.org/modules/luarocks/luacrypto) `ssl.wrap`
+- `timeout`: max timeout for a network operation (default `20`).
+- `user`: the user name for database (default `admin`).
 
 If the connection cannot be established, a `ReQLDriverError` will be sent to the callback.
 
