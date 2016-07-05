@@ -61,7 +61,7 @@ __Example:__ Pseudo code showing term chaining forms.
 ```lua
 local null_term = r.reql()  -- evaluates to JSON null on server.
 local reql_term = r.reql.term(...)
-local other_term = reql_term.term(...) -- equivalent to r.reql.term(reql_term, ...)
+local other_term = reql_term.term(null_term, ...) -- equivalent to r.reql.term(reql_term, null_term, ...)
 ```
 
 ### run ###
