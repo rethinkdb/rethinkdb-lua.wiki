@@ -1,12 +1,18 @@
 # overview #
 
+The api accepts a callback function as an optional last argument in several
+places.  Where it does, the normal return objects are sent to the callback after
+an optional error object, and the callback results are returned.
+
+All calls that can error will return a nil or false first and an error
+second.  No results will be returned after an error.  An error can be a string
+from other Lua modules or a [ReQLError](#errors).
+
 ## r ##
 
-r &rarr; r
-
-The top-level ReQL namespace.  Connections, cursors, errors, queries, and driver
-instances have a property `r` that points to the driver instance they were
-created with.
+The top-level ReQL namespace.  [Connections](#connect), [cursors](#cursor),
+[errors](#errors), [queries](#reql), and [driver instances](#r) have a property
+`r` that points to the driver instance they were created with.
 
 __Example:__ Set up your top-level namespace.
 
@@ -16,7 +22,7 @@ local r = require'rethinkdb'
 
 ### new ###
 
-r.new([options]) &rarr; r
+r.new([options]) &rarr; [r](#r)
 
 Creates an independent driver instance with the passed options.
 
@@ -30,7 +36,7 @@ Creates an independent driver instance with the passed options.
 
 ### type ###
 
-r.type([lua_object]) &rarr; string
+r.type([lua_object]) &rarr; [string]
 
 Returns a string from the following list or nil.
 - `connection`: returned from `r.Connector().connect` or `r.connect`
@@ -67,7 +73,7 @@ driver version 2.
 
 ### reql ###
 
-r.reql._term_([args ...][, options]) &rarr; query[, error]
+r.reql._term_([args ...][, options]) &rarr; [query](#reql)[, error]
 
 The terms accepted and their signatures are more dependent on the server that
 the driver connects to.  All reql terms are available as a top level property
@@ -78,16 +84,18 @@ __Example:__ Pseudo code showing term chaining forms.
 
 ```lua
 local null_term = r.reql()  -- evaluates to JSON null on server.
+local null_term = r.reql(value)  -- evaluates to JSON value on server.
+-- conversion from Lua value to JSON value is determined by `r.encode`
 local reql_term = r.reql.term(...)
 local other_term = reql_term.term(null_term, ...) -- equivalent to r.reql.term(reql_term, null_term, ...)
 ```
 
 #### run ####
 
-query.run(conn[, options]) &rarr; cursor[, error]
-query.run(conn[, options], function(error, cursor) ... end)
+query.run(conn[, options]) &rarr; [cursor](#cursor)[, error]
+query.run(conn[, options], function(error, [cursor](#cursor)) ... end)
 
-Run a query on a connection, sending a cursor to the callback.
+Run a query on a connection and return a cursor or nil and an error
 
 __Example:__ Run a query on the connection `conn` and print out every row in the result.
 
@@ -143,14 +151,14 @@ r.connect(
 
 #### close ####
 
-conn.close([options])
-conn.close([options, ]function() ... end)
+conn.close([options]) success[, error]
+conn.close([options, ]function(error) ... end)
 
 Close an open connection.  Accepts the following options.
 
 - `noreply_wait`: whether to wait for noreply writes to complete before closing
   (default `true`).  If this is set to `false`, some outstanding noreply writes
-  may be aborted.
+  may be aborted.  Has no effect if connection is already closing.
 
 Closing a connection waits until all outstanding requests have finished and then
 frees any open resources associated with the connection.  If `noreply_wait` is
@@ -178,11 +186,7 @@ Close and reopen a connection.  Accepts the following options.
 
 - `noreply_wait`.  whether to wait for noreply writes to complete before closing
   (default `true`).  If this is set to `false`, some outstanding noreply writes
-  may be aborted.
-
-Closing a connection waits until all outstanding requests have finished.  If
-`noreply_wait` is set to `false`, all outstanding requests are canceled
-immediately.
+  may be aborted.  Has no effect if connection is already closing.
 
 __Example:__ Cancel outstanding requests/queries that are no longer needed.
 
@@ -222,11 +226,11 @@ conn.noreply_wait()
 
 ## cursor ##
 
-### next ###
-
 ### each ###
 
 ### to_array ###
+
+cursor.to_array() &rarr; table[, error, partial]
 
 ### close (cursor) ###
 
@@ -271,6 +275,9 @@ part of.
 if err.ReQLDriverError then
   -- @todo handle error in module usage
 elseif err.ReQLServerError then
+  if err.ReQLRuntimeError then
+    -- @todo handle retrying query
+  end
   -- @todo handle error from server processing query
 else
   -- @todo this line will not run in driver version 1
