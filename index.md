@@ -22,7 +22,7 @@ local r = require'rethinkdb'
 
 ### new ###
 
-r.new([options]) &rarr; [r](#r)
+r.new([options]) -> [r](#r)
 
 Creates an independent driver instance with the passed options.
 
@@ -36,7 +36,7 @@ Creates an independent driver instance with the passed options.
 
 ### type ###
 
-r.type([lua_object]) &rarr; [string]
+r.type([lua_object]) -> [string]
 
 Returns a string from the following list or nil.
 - `connection`: returned from `r.Connector().connect` or `r.connect`
@@ -59,13 +59,13 @@ The loaded luarocks version string as a [semver](https://github.com/kikito/semve
 Implementation of RethinkDB handshake version 1.  Supports server version 2.3+.
 Passed to `proto_version` connection option.
 
-### proto_V0_4 ###
+### proto_V0_4 ###  __ _depreciated_ __
 
 Depreciated implementation of RethinkDB handshake version 0.4.  Supports server
 version 2.0+.  Passed to `proto_version` connection option.  Will be removed in
 driver version 2.
 
-### proto_V0_3 ###
+### proto_V0_3 ###  __ _depreciated_ __
 
 Depreciated implementation of RethinkDB handshake version 0.3.  Supports server
 version 1.16+.  Passed to `proto_version` connection option.  Will be removed in
@@ -73,7 +73,7 @@ driver version 2.
 
 ### reql ###
 
-r.reql._term_([args ...][, options]) &rarr; [query](#reql)[, error]
+r.reql._term_([args ...][, options]) -> [query](#reql)[, error]
 
 The terms accepted and their signatures are more dependent on the server that
 the driver connects to.  All reql terms are available as a top level property
@@ -92,7 +92,7 @@ local other_term = reql_term.term(null_term, ...) -- equivalent to r.reql.term(r
 
 #### run ####
 
-query.run(conn[, options]) &rarr; [cursor](#cursor)[, error]
+query.run(conn[, options]) -> [cursor](#cursor)[, error]
 query.run(conn[, options], function(error, [cursor](#cursor)) ... end)
 
 Run a query on a connection and return a cursor or nil and an error
@@ -104,18 +104,20 @@ r.table'marvel'.run(
   conn,
   function(err, cur)
     -- handle err
-    cur.each(function(row)
-      if row then print(row) end
-    end, function(err)
+    local results, err = cur.to_array()
+    if not results then
       -- handle err
-    end)
+    end
+    for _, row in ipairs(results) do
+      print(row)
+    end
   end
 )
 ```
 
 ### connect ###
 
-r.connect([options]) &rarr; connection[, error]
+r.connect([options]) -> connection[, error]
 r.connect([options, ]function(error, connection) ... end)
 
 Create a new connection to the database server.  Accepts the following options.
@@ -127,7 +129,7 @@ Create a new connection to the database server.  Accepts the following options.
 - `password`: replaces `auth_key` option.
 - `proto_version`: the handshake implementation to use (default `r.proto_V1_0`).
 - `ssl`: options passed to [luacrypto](https://luarocks.org/modules/luarocks/luacrypto) `ssl.wrap`
-- `timeout`: max timeout for a network operation (default `20`).
+- `timeout`: max timeout in seconds for a network operation (default `20`).
 - `user`: the user name for database (default `admin`).
 
 If the connection cannot be established, a `ReQLDriverError` will be sent to the
@@ -141,7 +143,7 @@ r.connect(
     host = 'localhost',
     port = 28015,
     db = 'heroes',
-    auth_key = 'hunter2'
+    password = 'hunter2'
   },
   function(err, conn)
     ...
@@ -151,8 +153,8 @@ r.connect(
 
 #### close ####
 
-conn.close([options]) success[, error]
-conn.close([options, ]function(error) ... end)
+conn.close([options]) bool[, [error](#errors)]
+conn.close([options, ]function([error](#errors)) ... end)
 
 Close an open connection.  Accepts the following options.
 
@@ -178,8 +180,8 @@ conn.close{noreply_wait = false}
 
 #### reconnect ####
 
-conn.reconnect([options]) &rarr; connection[, error]
-conn.reconnect([options, ]function(error, connection) ... end)
+conn.reconnect([options]) -> connection[, [error](#errors)]
+conn.reconnect([options, ]function([error](#errors), connection) ... end)
 
 
 Close and reopen a connection.  Accepts the following options.
@@ -210,7 +212,7 @@ r.reql.table'heroes'.run(conn) -- same as r.reql.db'marvel'.table'heroes'.run(co
 
 #### noreply_wait ####
 
-conn.noreply_wait() &rarr; bool[, error]
+conn.noreply_wait() -> bool[, [error](#errors)]
 conn.noreply_wait(function(error) ... end)
 
 `noreply_wait` ensures that previous queries with the `noreply` flag have been
@@ -226,15 +228,50 @@ conn.noreply_wait()
 
 ## cursor ##
 
+Object returned from a successful send to server.  This is used to retrieve results of a query.
+
+### set ###
+
+cursor.set([function([error](#errors), row) ... end])
+
+Set or clear a callback for asynchronous processing of query results.  Calling without 
+arguments clears any previous function set, and retains results for future retrieval.
+This will only be called if another cursor from the same connection is retrieving rows
+synchronously.
+
 ### each ###
+
+cursor.each() -> function, state, var
+pair(cursor) -> function, state, var
+
+Supports iteration with a for loop.  First variable is an auto incrementing integer starting at 1.
+This does not correspond with any data on the server.  If this is 0 then the row is an error.
+This error will be returned forever and the caller is responsible for breaking out of the loop.
+The second variable is a row result from the query or an error.
+
+__Example:__
+
+```lua
+for i, row in cur.each() do
+  if i == 0 then
+    -- handle error
+    break
+  end
+  -- handle single row
+end
+```
 
 ### to_array ###
 
-cursor.to_array() &rarr; table[, error, partial]
+cursor.to_array() -> table[, [error](#errors), partial]
+
+Collect all results from cursor and close. In the case of an error the first result is `nil` and
+the third result contains any results received.
 
 ### close (cursor) ###
 
-cursor.close([function() ... end])
+cursor.close() -> bool[, [error](#errors)]
+cursor.close(function([error](#errors)) ... end)
 
 Close a cursor.  Closing a cursor cancels the corresponding query and frees the
 memory associated with the open request.
@@ -247,7 +284,7 @@ cursor.close()
 
 ## errors ##
 
-error.ReQLError &rarr; error
+error.ReQLError -> error
 
 Errors have the following heiarchy.
 
@@ -271,6 +308,8 @@ Errors have the following heiarchy.
 An error instance has properties pointing to itself for each category it is a
 part of.
 
+__Example:__
+
 ```lua
 if err.ReQLDriverError then
   -- @todo handle error in module usage
@@ -287,9 +326,11 @@ end
 
 ### msg ###
 
-error.msg &rarr; string
+error.msg -> string
 
 Error message string from server without attached query.
+
+__Example:__
 
 ```lua
 if err.msg == '...' then
@@ -299,10 +340,12 @@ end
 
 ### message ###
 
-error.message() &rarr; string
+error.message() -> string
 
 Provide a detailed message showing error category, problem, and location in
 query.  This is more relevant for `ReQLServerError`s.
+
+__Example:__
 
 ```lua
 if err.ReQLServerError then
