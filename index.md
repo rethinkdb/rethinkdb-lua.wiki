@@ -73,21 +73,65 @@ driver version 2.
 
 ### reql ###
 
+r.reql -> table
+r.reql([value[, depth]]) -> [query](#reql)[, error]
+
+A table that through a meta index can construct instances of all known queries.
+Calling with a single argument converts a Lua value to a ReQL value.  Any ReQL
+[query](#reql) will be returned as is.  The second argument depth, which defaults to 20,
+controls the max nesting of tables.  ReQL does not support recursive tables.
+This supports Lua nil, numbers, strings, and tables.
+
+#### func ####
+
+r.reql.func(function[, {arity = number}]) -> [query](#reql)[, error]
+
+Converts Lua function to ReQL lambda.  The second argument is provided because
+ReQL lambdas must be constant arity, if it is not provided functions in pure Lua
+can be handled per their arity.
+
+Some things to note with this example.
+- ReQL is a functional language and can be passed any term as a function
+- `reduce` and `call` can guess their arity in most cases
+- if ReQL expects a function then a function must wrap constant values
+
+__Example:__
+
+```lua
+-- A slow reimplementation of r.count
+r.reql{1, 2, 3}
+  .map(r.reql.func(function(_) return 1 end))
+  .reduce(r.reql.func(r.reql.add, {arity = 2})
+```
+
+#### call ####
+
+r.reql.call(...) -> [query](#reql)[, error]
+
+This is renamed from `r.do` because of the keyword.
+
+#### term ####
+
 r.reql._term_([args ...][, options]) -> [query](#reql)[, error]
 
 The terms accepted and their signatures are more dependent on the server that
 the driver connects to.  All reql terms are available as a top level property
 and as a chained term.  See [RethinkDB api documentation](http://rethinkdb.com/api/javascript/)
-for terms and their arguments.
+for terms and their arguments.  Lua-ReQL contains all terms from RethinkDB 2.0 to 2.3.
+All terms are in snake_case.
 
 __Example:__ Pseudo code showing term chaining forms.
 
 ```lua
 local null_term = r.reql()  -- evaluates to JSON null on server.
-local null_term = r.reql(value)  -- evaluates to JSON value on server.
+local value_term = r.reql(value)  -- evaluates to JSON value on server.
+
 -- conversion from Lua value to JSON value is determined by `r.encode`
 local reql_term = r.reql.term(...)
-local other_term = reql_term.term(null_term, ...) -- equivalent to r.reql.term(reql_term, null_term, ...)
+
+-- terms can be chained as functions on the current query
+-- equivalent to r.reql.term(reql_term, null_term, value_term)
+local other_term = reql_term.term(null_term, value_term)
 ```
 
 #### run ####
@@ -95,7 +139,7 @@ local other_term = reql_term.term(null_term, ...) -- equivalent to r.reql.term(r
 query.run(conn[, options]) -> [cursor](#cursor)[, error]
 query.run(conn[, options], function(error, [cursor](#cursor)) ... end)
 
-Run a query on a connection and return a cursor or nil and an error
+Run a query on a connection and return a cursor or nil and an error.
 
 __Example:__ Run a query on the connection `conn` and print out every row in the result.
 
