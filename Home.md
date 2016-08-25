@@ -1,7 +1,13 @@
-Welcome to the Lua-ReQL wiki!
+# support
 
-unstable branch build status [![Build Status](https://travis-ci.org/grandquista/Lua-ReQL.svg?branch=master)](https://travis-ci.org/grandquista/Lua-ReQL)
+[documentation for v1.x](index)
 
-next release build status [![Build Status](https://travis-ci.org/grandquista/Lua-ReQL.svg?branch=v1.0.0)](https://travis-ci.org/grandquista/Lua-ReQL)
+My email is an excellent way to ask questions.
+I along with many other ReQL developers watch the RethinkDB slack channels.
+GitHub issues are best for bug reports or feature requests.
 
-[api documentation is here](index)
+If I fail to respond to open requests in 48 hours then feel free to ping any or all of these channels.
+
+# development
+
+[spec](spec)
