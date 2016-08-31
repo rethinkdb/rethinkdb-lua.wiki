@@ -2,4 +2,4 @@
 
 [api](index)
 
-[spec](spec)
+<spec>
