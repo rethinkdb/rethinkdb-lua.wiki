@@ -79,7 +79,7 @@ Some things to note about this example.
 **Example:**
 
 ```lua
--- A slow reimplementation of r.count
+-- A slow reimplementation of r.reql.count
 r.reql{1, 2, 3}
   .map(r.reql.func(function(_) return 1 end))
   .reduce(r.reql.func(r.reql.add, {arity = 2}))
@@ -119,7 +119,7 @@ Run a query on a connection and return a cursor or nil and an error.
 **Example:** Run a query on the connection `conn` and print out every row in the result.
 
 ```lua
-r.table'marvel'.run(
+r.reql.table'marvel'.run(
   conn,
   function(err, cur)
     -- handle err
