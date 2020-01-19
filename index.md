@@ -89,7 +89,7 @@ r.reql{1, 2, 3}
 
 r.reql._term_([args ...][, options]) -> [query](#reql)[, error]
 
-The terms accepted and their signatures are more dependent on the server that the driver connects to. All reql terms are available as a top level property and as a chained term. See [RethinkDB api documentation](http://rethinkdb.com/api/javascript/) for terms and their arguments. Lua-ReQL contains all terms from RethinkDB 2.0 to 2.3\. All terms are in snake_case. The following terms have been renamed for Lua.
+The terms accepted and their signatures are more dependent on the server that the driver connects to. All reql terms are available as a top level property and as a chained term. See [RethinkDB api documentation](http://rethinkdb.com/api/javascript/) for terms and their arguments. Lua-ReQL contains all terms from RethinkDB 2.0 to 2.4\. All terms are in snake_case. The following terms have been renamed for Lua.
 
 - [not](http://rethinkdb.com/api/javascript/#not) -> not_
 - [do](http://rethinkdb.com/api/javascript/#do) -> call
